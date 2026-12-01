@@ -61,7 +61,7 @@ class TurnstilePlugin extends PuppeteerExtraPlugin {
   }
 }
 
-/** Factory — matches the puppeteer-extra plugin convention. */
+/** Factory, matching the puppeteer-extra plugin convention. */
 module.exports = function (opts) {
   return new TurnstilePlugin(opts)
 }

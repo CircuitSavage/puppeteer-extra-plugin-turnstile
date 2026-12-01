@@ -3,7 +3,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 
-// Import only the pure core — never ./index (which needs puppeteer-extra-plugin).
+// Import only the pure core. ./index needs puppeteer-extra-plugin installed.
 const { solveWithPeak } = require('../src/peak')
 const { solveTurnstile, readSitekey } = require('../src/solver')
 
@@ -72,7 +72,7 @@ test('solveWithPeak posts the correct body and returns the token', async functio
 
   const body = JSON.parse(call.init.body)
   assert.deepEqual(body, {
-    task_type: 'turnstiletask',
+    task_type: 'turnstiletaskproxyless',
     sitekey: SAMPLE_SITEKEY,
     url: PAGE_URL
   })
@@ -91,6 +91,8 @@ test('solveWithPeak includes proxy when provided', async function () {
   })
   const body = JSON.parse(fetchImpl.calls[0].init.body)
   assert.equal(body.proxy, 'http://user:pass@1.2.3.4:8080')
+  // A proxy switches to the proxied task. Peak refuses it when proxy is absent.
+  assert.equal(body.task_type, 'turnstiletask')
 })
 
 test('solveWithPeak omits appId when not provided', async function () {
@@ -203,7 +205,7 @@ test('solveTurnstile: reads sitekey, calls Peak correctly, injects the token', a
   // Peak was called with the sitekey read from the DOM and the page url
   assert.equal(fetchImpl.calls.length, 1)
   const body = JSON.parse(fetchImpl.calls[0].init.body)
-  assert.equal(body.task_type, 'turnstiletask')
+  assert.equal(body.task_type, 'turnstiletaskproxyless')
   assert.equal(body.sitekey, SAMPLE_SITEKEY)
   assert.equal(body.url, PAGE_URL)
 })

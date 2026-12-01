@@ -6,7 +6,10 @@
  * Contract (https://peak.fo/docs/turnstile):
  *   POST https://api.peak.fo/solve
  *   Headers: X-API-Key: pk_..., Content-Type: application/json
- *   Body:    { task_type: "turnstiletask", sitekey, url, proxy? }
+ *   Body:    { task_type: "turnstiletask", sitekey, url, proxy }       with a proxy
+ *            { task_type: "turnstiletaskproxyless", sitekey, url }    with none
+ *   The API refuses turnstiletask when proxy is absent (HTTP 400,
+ *   "Missing required fields: sitekey, url, proxy"). Checked live 2026-12-01.
  *   OK:      { success: true, data: { token }, cost }
  *   Fail:    { success: false, error }
  */
@@ -52,7 +55,7 @@ async function solveWithPeak (opts) {
     throw new Error('[turnstile] global fetch is not available; use Node 18+ or pass opts.fetchImpl')
   }
 
-  const body = { task_type: 'turnstiletask', sitekey, url }
+  const body = { task_type: proxy ? 'turnstiletask' : 'turnstiletaskproxyless', sitekey, url }
   if (proxy) body.proxy = proxy
   if (action) body.action = action
   if (cData) body.cdata = cData

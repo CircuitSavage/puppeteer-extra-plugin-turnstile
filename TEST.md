@@ -8,14 +8,15 @@ Puppeteer `page` object, so it runs with no network, no API key, and no browser.
 - The stub `fetch` returns `{ "success": true, "data": { "token": "XXXX.TEST" } }`
   and records the request so the body can be asserted.
 
-The test imports only `src/peak.js` and `src/solver.js` — never `src/index.js` —
+The test imports only `src/peak.js` and `src/solver.js`, never `src/index.js`,
 so `puppeteer-extra-plugin` is not required to run it.
 
 ## What it asserts
 
 1. `solveWithPeak` POSTs to `https://api.peak.fo/solve` with the `X-API-Key`
-   header and body `{ task_type: "turnstiletask", sitekey, url }`; `proxy` is
-   omitted when not supplied and included when it is.
+   header and body `{ task_type: "turnstiletaskproxyless", sitekey, url }` when no
+   proxy is supplied, and `{ task_type: "turnstiletask", sitekey, url, proxy }`
+   when one is.
 2. `appId` is omitted from the body when unset and included when passed as an
    option or via `process.env.PEAK_APP_ID`.
 3. A `{ success: false, error }` response throws.

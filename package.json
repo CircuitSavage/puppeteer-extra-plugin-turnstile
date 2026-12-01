@@ -1,6 +1,6 @@
 {
   "name": "puppeteer-extra-plugin-turnstile",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "puppeteer-extra plugin that auto-solves Cloudflare Turnstile via the Peak API. Reads the sitekey, gets a token, injects it, and fires the widget callback.",
   "main": "src/index.js",
   "types": "src/index.d.ts",
@@ -39,15 +39,14 @@
     "README.md",
     "LICENSE"
   ],
+  "dependencies": {
+    "puppeteer-extra-plugin": "^3.2.3"
+  },
   "peerDependencies": {
-    "puppeteer-extra": ">=3",
-    "puppeteer-extra-plugin": ">=3"
+    "puppeteer-extra": ">=3"
   },
   "peerDependenciesMeta": {
     "puppeteer-extra": {
-      "optional": true
-    },
-    "puppeteer-extra-plugin": {
       "optional": true
     }
   }
