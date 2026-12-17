@@ -1,7 +1,16 @@
 'use strict'
 
 const { PuppeteerExtraPlugin } = require('puppeteer-extra-plugin')
-const { solveTurnstile } = require('./solver')
+const {
+  solveTurnstile,
+  readSitekey,
+  watchTurnstile,
+  sitekeyFromSrc,
+  injectToken
+} = require('./solver')
+
+// autoSolve looks for a widget this long after each load event.
+const AUTO_SOLVE_WAIT = 5000
 
 /**
  * puppeteer-extra plugin that auto-solves Cloudflare Turnstile via the Peak API.
@@ -27,6 +36,8 @@ class TurnstilePlugin extends PuppeteerExtraPlugin {
       selector: undefined,
       autoSolve: false,
       throwOnError: false,
+      watch: true,
+      sitekeyWait: undefined,
       endpoint: undefined
     }
   }
@@ -43,16 +54,21 @@ class TurnstilePlugin extends PuppeteerExtraPlugin {
       return solveTurnstile(page, plugin._resolve(override))
     }
 
+    if (this.opts.watch !== false) {
+      try {
+        await watchTurnstile(page)
+      } catch (err) {
+        plugin.debug('watch not installed: ' + err.message)
+      }
+    }
+
     if (!this.opts.autoSolve) return
 
     page.on('load', async function () {
       try {
-        const sitekey = await page.$eval(
-          plugin.opts.selector || '.cf-turnstile',
-          function (el) { return el.getAttribute('data-sitekey') }
-        ).catch(function () { return null })
+        const sitekey = await readSitekey(page, plugin.opts.selector, AUTO_SOLVE_WAIT)
         if (!sitekey) return
-        await solveTurnstile(page, plugin._resolve())
+        await solveTurnstile(page, plugin._resolve({ sitekey: sitekey }))
       } catch (err) {
         if (plugin.opts.throwOnError) throw err
         plugin.debug('autoSolve failed: ' + err.message)
@@ -67,3 +83,7 @@ module.exports = function (opts) {
 }
 module.exports.TurnstilePlugin = TurnstilePlugin
 module.exports.solveTurnstile = solveTurnstile
+module.exports.readSitekey = readSitekey
+module.exports.watchTurnstile = watchTurnstile
+module.exports.sitekeyFromSrc = sitekeyFromSrc
+module.exports.injectToken = injectToken

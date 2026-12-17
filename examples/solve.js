@@ -27,10 +27,13 @@ async function main () {
 
   await page.goto(target, { waitUntil: 'domcontentloaded' })
 
-  // Reads the sitekey from the DOM, solves it via Peak, injects the token,
-  // and fires the widget callback. Returns the token string.
-  const token = await page.solveTurnstile()
+  // Reads the sitekey from the page (data-sitekey markup or a widget drawn
+  // with turnstile.render()), solves it via Peak, injects the token, and
+  // fires the widget callback. Returns the token string.
+  let result
+  const token = await page.solveTurnstile({ onInject: function (r) { result = r } })
   console.log('Turnstile solved, token:', token.slice(0, 24) + '...')
+  console.log('callbacks that ran:', result.fired)
 
   // The form now carries a valid cf-turnstile-response. Submit as usual, e.g.:
   // await Promise.all([page.click('#submit'), page.waitForNavigation()])
